@@ -15,3 +15,10 @@ window.addEventListener('beforeinstallprompt', (event) => {
 window.addEventListener('appinstalled', () => {
     window.__pwaInstallPrompt = null;
 });
+
+// Analíticas: componente Alpine de gráficos (Alpine lo provee Livewire).
+import { analyticsChart } from './analytics-chart';
+
+document.addEventListener('alpine:init', () => {
+    window.Alpine.data('analyticsChart', analyticsChart);
+});

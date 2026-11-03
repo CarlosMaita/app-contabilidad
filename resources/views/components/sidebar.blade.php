@@ -2,6 +2,7 @@
     $groups = [
         'General' => [
             ['label' => 'Dashboard', 'route' => 'dashboard', 'active' => 'dashboard'],
+            ['label' => 'Analíticas', 'route' => 'analytics.index', 'active' => 'analytics.*'],
             ['label' => 'Saldos de cuentas', 'route' => 'balances.index', 'active' => 'balances.*'],
             ['label' => 'Mis contabilidades', 'route' => 'books.index', 'active' => 'books.*'],
         ],

@@ -2,6 +2,7 @@
 
 use App\Modules\Accounting\Http\ExportController;
 use App\Modules\Accounting\Livewire\AccountBalances;
+use App\Modules\Accounting\Livewire\Analytics;
 use App\Modules\Accounting\Livewire\ChartOfAccounts;
 use App\Modules\Accounting\Livewire\GeneralLedger;
 use App\Modules\Accounting\Livewire\JournalBook;
@@ -13,6 +14,7 @@ use App\Modules\Accounting\Livewire\SubledgerBook;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function (): void {
+    Route::get('/analytics', Analytics::class)->name('analytics.index');
     Route::get('/balances', AccountBalances::class)->name('balances.index');
     Route::get('/accounts', ChartOfAccounts::class)->name('accounts.index');
     Route::get('/mappings', Mappings::class)->name('mappings.index');

@@ -6,6 +6,7 @@ use App\Modules\Accounting\Console\SyncChartOfAccounts;
 use App\Modules\Accounting\Listeners\GenerateJournalEntryFromOperation;
 use App\Modules\Accounting\Listeners\SeedDefaultChartOfAccountsOnRegistration;
 use App\Modules\Accounting\Livewire\AccountBalances;
+use App\Modules\Accounting\Livewire\Analytics;
 use App\Modules\Accounting\Livewire\ChartOfAccounts;
 use App\Modules\Accounting\Livewire\Dashboard;
 use App\Modules\Accounting\Livewire\GeneralLedger;
@@ -52,6 +53,7 @@ class AccountingServiceProvider extends ServiceProvider
         Livewire::component('accounting.manual-entry-form', ManualEntryForm::class);
         Livewire::component('accounting.dashboard', Dashboard::class);
         Livewire::component('accounting.account-balances', AccountBalances::class);
+        Livewire::component('accounting.analytics', Analytics::class);
 
         Route::middleware('web')->group(__DIR__.'/routes.php');
 
