@@ -70,8 +70,8 @@ test('con token lista las tools y responde como el dueño del token', function (
     ])->assertOk()->assertJsonPath('result.serverInfo.name', 'Contabilidad por eventos');
 
     $tools = collect(mcpCall($token, 'tools/list', [], 2)->assertOk()->json('result.tools'))->pluck('name');
-    expect($tools)->toHaveCount(19)
-        ->toContain('resumen_cuenta', 'registrar_asiento', 'ejecutar_operacion', 'revertir_asiento', 'crear_cuenta');
+    expect($tools)->toHaveCount(20)
+        ->toContain('resumen_cuenta', 'registrar_asiento', 'ejecutar_operacion', 'revertir_asiento', 'crear_cuenta', 'cerrar_periodo');
 
     mcpCall($token, 'tools/call', ['name' => 'resumen_cuenta', 'arguments' => (object) []], 3)
         ->assertOk()

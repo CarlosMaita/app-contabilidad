@@ -25,6 +25,7 @@ class JournalEntry extends Model
         'accounting_mapping_id',
         'reverses_entry_id',
         'status',
+        'is_closing',
         'posted_at',
     ];
 
@@ -34,6 +35,7 @@ class JournalEntry extends Model
             'number' => 'integer',
             'date' => 'date',
             'status' => JournalEntryStatus::class,
+            'is_closing' => 'boolean',
             'posted_at' => 'datetime',
         ];
     }

@@ -185,6 +185,7 @@ class AnalyticsService
             ->where('e.book_id', $bookId)
             ->whereBetween('e.date', [$from->toDateString(), $to->toDateString()])
             ->where('e.status', '!=', 'reversed')
+            ->where('e.is_closing', false)
             ->whereNull('e.reverses_entry_id')
             ->orderBy('e.date')
             ->get(['e.id as entry_id', 'e.number', 'e.date', 'e.description', 'e.created_by', 't.name as operation',

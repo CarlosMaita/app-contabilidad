@@ -292,20 +292,79 @@
             </div>
         @endif
 
-        <div class="panel flex flex-col gap-3 p-4 sm:p-6">
-            <h3 class="text-sm font-extrabold">Cierre de período</h3>
-            <p class="max-w-[70ch] text-[13px] text-neutral-700">
-                Con el período cerrado no se puede registrar, generar ni revertir ningún asiento con fecha
-                igual o anterior al día indicado. Dejalo vacío para no bloquear fechas.
-            </p>
-            <form wire:submit="saveClosedUntil" class="flex items-end gap-3">
-                <div>
-                    <x-input-label value="Cerrado hasta (inclusive)" class="text-[10px]" />
-                    <x-text-input type="date" class="mt-1 w-[150px]" wire:model="closedUntil" />
-                    <x-input-error :messages="$errors->get('closedUntil')" class="mt-1" />
-                </div>
-                <x-primary-button type="submit">Guardar</x-primary-button>
-            </form>
+        <div class="panel flex flex-col gap-5 p-4 sm:p-6">
+            <div class="flex flex-col gap-3">
+                <h3 class="text-sm font-extrabold">Cierre contable de ejercicio</h3>
+                <p class="max-w-[75ch] text-[13px] text-neutral-700">
+                    Refunde los saldos de ingresos y gastos al corte contra una cuenta patrimonial
+                    (por defecto <span class="font-mono">3.2 Resultados acumulados</span>) y bloquea las fechas
+                    hasta ese día. El asiento de cierre queda excluido del P&amp;L, flujo de efectivo y analíticas.
+                </p>
+
+                @if ($isOwner)
+                    <form wire:submit="closeFiscalPeriod" class="flex flex-wrap items-end gap-3">
+                        <div>
+                            <x-input-label value="Fecha de cierre (inclusive)" class="text-[10px]" />
+                            <x-text-input type="date" class="mt-1 w-[150px]" wire:model.live="closingDate" />
+                        </div>
+                        <div class="min-w-[220px]">
+                            <x-input-label value="Cuenta de resultados acumulados" class="text-[10px]" />
+                            <select wire:model.live="closingEquityAccountId"
+                                    class="mt-1 block w-full border border-ink bg-white px-2.5 py-1.5 text-[13px] text-ink focus:border-accent focus:outline-none">
+                                @foreach ($equityAccounts as $eq)
+                                    <option value="{{ $eq->id }}">{{ $eq->code }} · {{ $eq->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="min-w-[220px] grow sm:max-w-[300px]">
+                            <x-input-label value="Descripción (opcional)" class="text-[10px]" />
+                            <x-text-input type="text" class="mt-1" placeholder="Cierre de ejercicio al..." wire:model="closingDescription" />
+                        </div>
+                        <x-primary-button type="submit"
+                                          wire:confirm="¿Ejecutar el cierre contable al {{ $closingDate }}? Se registrará el asiento de refundición y se cerrará el período hasta esa fecha.">
+                            Ejecutar cierre
+                        </x-primary-button>
+                    </form>
+                    <x-input-error :messages="$errors->get('closingDate')" class="mt-1" />
+                    <x-input-error :messages="$errors->get('closingEquityAccountId')" class="mt-1" />
+
+                    @if ($closingPreview !== null)
+                        <div class="border border-neutral-300 bg-neutral-50 px-4 py-3 text-[13px]">
+                            <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
+                                <span>Cuentas a refundir: <strong class="font-mono">{{ $closingPreview['closed_accounts_count'] }}</strong></span>
+                                <span>Ingresos: <strong class="font-mono">{{ number_format((float) $closingPreview['total_income'], 2, ',', '.') }}</strong></span>
+                                <span>Gastos: <strong class="font-mono">{{ number_format((float) $closingPreview['total_expense'], 2, ',', '.') }}</strong></span>
+                                <span>Resultado neto a transferir: <strong class="font-mono">{{ number_format((float) $closingPreview['net_result'], 2, ',', '.') }}</strong></span>
+                            </div>
+                            @if ($closingPreview['pending_executions'] > 0)
+                                <p class="mt-2 font-extrabold text-accent-600">
+                                    Hay {{ $closingPreview['pending_executions'] }} evento(s) sin contabilizar hasta esa fecha. Procesalos o anulalos antes de cerrar.
+                                </p>
+                            @endif
+                        </div>
+                    @endif
+                @else
+                    <p class="text-[13px] text-neutral-600">Solo el dueño de esta contabilidad puede cerrar o reabrir períodos.</p>
+                @endif
+            </div>
+
+            <div class="border-t border-neutral-200 pt-4 flex flex-col gap-3">
+                <h3 class="text-sm font-extrabold">Bloqueo manual de fechas</h3>
+                <p class="max-w-[70ch] text-[13px] text-neutral-700">
+                    Con el período cerrado no se puede registrar, generar ni revertir ningún asiento con fecha
+                    igual o anterior al día indicado. Dejalo vacío para reabrir y quitar el bloqueo.
+                </p>
+                @if ($isOwner)
+                    <form wire:submit="saveClosedUntil" class="flex items-end gap-3">
+                        <div>
+                            <x-input-label value="Cerrado hasta (inclusive)" class="text-[10px]" />
+                            <x-text-input type="date" class="mt-1 w-[150px]" wire:model="closedUntil" />
+                            <x-input-error :messages="$errors->get('closedUntil')" class="mt-1" />
+                        </div>
+                        <x-secondary-button type="submit">Guardar bloqueo</x-secondary-button>
+                    </form>
+                @endif
+            </div>
         </div>
     </div>
 </div>

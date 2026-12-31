@@ -3,6 +3,7 @@
 namespace App\Mcp\Servers;
 
 use App\Mcp\Tools\BalanceGeneral;
+use App\Mcp\Tools\CerrarPeriodo;
 use App\Mcp\Tools\Contabilidades;
 use App\Mcp\Tools\CrearCuenta;
 use App\Mcp\Tools\EjecutarOperacion;
@@ -63,5 +64,6 @@ class ContabilidadServer extends Server
         Contabilidades::class,
         UsarContabilidad::class,
         TransferirEntreContabilidades::class,
+        CerrarPeriodo::class,
     ];
 }

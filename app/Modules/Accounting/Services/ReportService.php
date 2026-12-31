@@ -106,7 +106,7 @@ class ReportService
      */
     public function profitAndLoss(int $bookId, ?string $from, string $to, bool $includeZero = false): array
     {
-        $balances = $this->balancesByAccount($bookId, $from, $to);
+        $balances = $this->balancesByAccount($bookId, $from, $to, excludeClosing: true);
 
         $bySection = Account::withoutGlobalScopes()
             ->where('book_id', $bookId)
@@ -201,7 +201,7 @@ class ReportService
         $byId = $accounts->keyBy('id');
         $sectionOf = $accounts->mapWithKeys(fn (Account $a): array => [$a->id => $a->effectiveCashFlowSection($byId)]);
 
-        $period = $this->balancesByAccount($bookId, $from, $to);
+        $period = $this->balancesByAccount($bookId, $from, $to, excludeClosing: true);
         $impact = fn (int $id): string => isset($period[$id])
             ? bcsub($period[$id]['credit'], $period[$id]['debit'], 2)
             : '0.00';
@@ -454,11 +454,12 @@ class ReportService
      *
      * @return array<int, array{debit: string, credit: string}>
      */
-    private function balancesByAccount(int $bookId, ?string $from, ?string $to): array
+    private function balancesByAccount(int $bookId, ?string $from, ?string $to, bool $excludeClosing = false): array
     {
         return JournalLine::query()
             ->join('journal_entries', 'journal_entries.id', '=', 'journal_lines.journal_entry_id')
             ->where('journal_entries.book_id', $bookId)
+            ->when($excludeClosing, fn ($q) => $q->where('journal_entries.is_closing', false))
             ->when($from !== null, fn ($q) => $q->whereDate('journal_entries.date', '>=', $from))
             ->when($to !== null, fn ($q) => $q->whereDate('journal_entries.date', '<=', $to))
             ->groupBy('journal_lines.account_id')

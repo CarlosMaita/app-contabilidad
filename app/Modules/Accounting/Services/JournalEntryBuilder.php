@@ -31,13 +31,14 @@ class JournalEntryBuilder
         ?int $operationExecutionId = null,
         ?int $mappingId = null,
         ?int $reversesEntryId = null,
+        bool $isClosing = false,
     ): JournalEntry {
         if ($lines === []) {
             throw new UnbalancedEntryException('El asiento no tiene líneas (todas evaluaron a 0).');
         }
 
         $this->assertPeriodIsOpen($bookId, $date);
-        $this->assertAccountsArePostable($bookId, array_column($lines, 'account_id'));
+        $this->assertAccountsArePostable($bookId, array_column($lines, 'account_id'), allowInactiveOrParent: $isClosing);
 
         [$totalDebit, $totalCredit] = $this->totals($lines);
 
@@ -51,7 +52,7 @@ class JournalEntryBuilder
             throw new UnbalancedEntryException('El asiento está en cero.');
         }
 
-        return DB::transaction(function () use ($bookId, $date, $description, $lines, $operationExecutionId, $mappingId, $reversesEntryId): JournalEntry {
+        return DB::transaction(function () use ($bookId, $date, $description, $lines, $operationExecutionId, $mappingId, $reversesEntryId, $isClosing): JournalEntry {
             $lastNumber = (int) JournalEntry::withoutGlobalScopes()
                 ->where('book_id', $bookId)
                 ->orderByDesc('number')
@@ -67,6 +68,7 @@ class JournalEntryBuilder
                 'accounting_mapping_id' => $mappingId,
                 'reverses_entry_id' => $reversesEntryId,
                 'status' => JournalEntryStatus::Posted,
+                'is_closing' => $isClosing,
                 'posted_at' => now(),
             ]);
 
@@ -106,7 +108,7 @@ class JournalEntryBuilder
     /**
      * @param  array<int, int>  $accountIds
      */
-    private function assertAccountsArePostable(int $bookId, array $accountIds): void
+    private function assertAccountsArePostable(int $bookId, array $accountIds, bool $allowInactiveOrParent = false): void
     {
         $accounts = Account::withoutGlobalScopes()
             ->where('book_id', $bookId)
@@ -121,7 +123,7 @@ class JournalEntryBuilder
                 throw new MappingResolutionException("La cuenta #{$id} no existe o no pertenece a esta contabilidad.");
             }
 
-            if (! $account->is_postable || ! $account->is_active) {
+            if (! $allowInactiveOrParent && (! $account->is_postable || ! $account->is_active)) {
                 throw new MappingResolutionException(
                     "La cuenta {$account->code} {$account->name} no es imputable o está inactiva.",
                 );

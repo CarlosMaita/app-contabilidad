@@ -82,7 +82,8 @@ abstract class AccountingTool extends Tool
             'fecha' => $entry->date->toDateString(),
             'descripcion' => $entry->description,
             'estado' => $entry->status->value,
-            'origen' => $entry->execution?->operationType?->name ?? 'Manual',
+            'es_cierre' => (bool) $entry->is_closing,
+            'origen' => $entry->is_closing ? 'Cierre de ejercicio' : ($entry->execution?->operationType?->name ?? 'Manual'),
             'revierte_asiento' => $entry->reverses?->number,
             'lineas' => $entry->lines->map(fn ($line): array => [
                 'cuenta' => $line->account->code,

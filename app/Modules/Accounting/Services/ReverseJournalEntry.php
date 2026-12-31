@@ -61,6 +61,7 @@ class ReverseJournalEntry
             lines: $lines,
             mappingId: $entry->accounting_mapping_id,
             reversesEntryId: $entry->id,
+            isClosing: (bool) $entry->is_closing,
         );
 
         $entry->update(['status' => JournalEntryStatus::Reversed]);

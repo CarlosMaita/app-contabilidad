@@ -54,7 +54,9 @@
                                 @endif
                             </td>
                             <td class="td text-xs text-neutral-700">
-                                @if (isset($transfers[$entry->id]))
+                                @if ($entry->is_closing)
+                                    <span class="font-extrabold text-ink">Cierre de ejercicio</span>
+                                @elseif (isset($transfers[$entry->id]))
                                     <span class="font-extrabold text-ink">Transferencia ↔ {{ $transfers[$entry->id] }}</span>
                                 @else
                                     {{ $entry->execution?->operationType?->name ?? 'Manual' }}
